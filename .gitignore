@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+output/
+tools/generator/paths.local.json
+# generated per load order by the generator
+LivingNPCs/scripts/livingnpcs/generated/
