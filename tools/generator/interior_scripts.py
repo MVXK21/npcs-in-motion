@@ -1,8 +1,12 @@
-"""Interior Wander: list NPC scripts that make an NPC unsafe to walk around.
+"""Npcs in Motion: list NPC scripts that make an NPC unsafe to walk around.
 
 Lua can't read mwscript source at runtime, so this reads every NPC script in
-the load order and writes the risky ones to
-InteriorWander/scripts/interiorwander/data/risky_scripts.lua.
+the load order and writes two lists to NpcsInMotion/scripts/npcsinmotion/data/:
+- risky_scripts.lua: script id -> the risky commands it uses;
+- safe_scripts.lua: script ids that were read and found harmless.
+A script in neither list (from a mod not in this load order, or whose source
+wasn't found) is "unrecognized"; the mod skips those NPCs unless the player
+allows them in the settings.
 
 Risky = a statement on the NPC itself (no "X->" prefix) that moves, turns,
 animates or re-tasks it: SetPos, Position(Cell), MoveWorld, SetAngle, Rotate,
@@ -24,7 +28,9 @@ import luaout
 import npcs
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE.parent.parent / "InteriorWander" / "scripts" / "interiorwander" / "data" / "risky_scripts.lua"
+DATA = HERE.parent.parent / "NpcsInMotion" / "scripts" / "npcsinmotion" / "data"
+OUT = DATA / "risky_scripts.lua"
+OUT_SAFE = DATA / "safe_scripts.lua"
 
 CMD = re.compile(
     r"^\s*(setpos|position|positioncell|moveworld|move|setangle|rotate|rotateworld|playgroup|loopgroup|"
@@ -48,12 +54,18 @@ def main() -> int:
     print(f"{len(lo.paths)} plugins from {lo.content_source}, {len(lo.missing)} missing")
     rec = npcs.load(lo.paths)
     used = Counter(n.script for n in rec.npcs.values() if n.script)
-    bad = {s: risky(rec.scripts.get(s, "")) for s in used}
-    bad = {s: h for s, h in bad.items() if h}
+    found = {s for s in used if s in rec.scripts}
+    hits = {s: risky(rec.scripts[s]) for s in found}
+    bad = {s: h for s, h in hits.items() if h}
+    safe = sorted(s for s, h in hits.items() if not h)
+    # no local paths in the header: these files ship with the mod
     luaout.write(OUT, {s: ",".join(h) for s, h in sorted(bad.items())},
                  f"NPC scripts that move/turn/animate/re-task their NPC: {len(bad)} of {len(used)} in use.\n"
-                 f"Built from {len(lo.paths)} plugins ({lo.cfg}).")
-    print(f"{len(bad)} risky of {len(used)} NPC scripts -> {OUT}")
+                 f"Built from a load order of {len(lo.paths)} plugins.")
+    luaout.write(OUT_SAFE, {s: True for s in safe},
+                 f"NPC scripts read and found harmless for walking: {len(safe)} of {len(used)} in use.\n"
+                 f"Built from a load order of {len(lo.paths)} plugins.")
+    print(f"{len(bad)} risky, {len(safe)} safe, {len(used) - len(found)} without source, of {len(used)} NPC scripts -> {DATA}")
     return 0
 
 

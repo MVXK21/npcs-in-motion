@@ -1,0 +1,109 @@
+[center][size=6][b]Npcs in Motion[/b][/size]
+[size=3][i]NPCs who stand on one spot all day now get up and move around, indoors and out.[/i][/size]
+[size=2]OpenMW 0.51 · Lua only · no plugin · no new records[/size][/center]
+
+[size=4][b]What it does[/b][/size]
+Morrowind's NPC modding scene already has great mods for schedules, chores, sitting, gestures and ambient chatter. One gap remained: the shopkeeper, the guild member and the townsperson who stand on the exact same spot for the whole game. [b]Npcs in Motion fills that gap and nothing more.[/b] It isn't an NPC overhaul or a schedule system. It's designed to run alongside the mods below and to step aside whenever one of them takes over an NPC.
+
+[size=4][b]Indoors[/b][/size]
+When you enter an interior, a few of the NPCs who would otherwise stand still start moving around the room:
+[list]
+[*]They walk to the bar, a table, the hearth, a shelf or display, or an altar, and stay there a while.
+[*]Then they move on to another spot or return to their own, and rest before the next trip.
+[*]Two NPCs never head for the same spot, and nobody parks in front of a door.
+[*]Merchants, publicans and trainers stay near their counter, so you can still find them.
+[*]When you leave, everyone is put back on their own spot.
+[/list]
+
+[size=4][b]Outdoors[/b][/size]
+During the day, NPCs near you who normally stand still stroll around their spot:
+[list]
+[*]They walk to nearby places, pause, look around, and move on or head home.
+[*]They never open doors, enter interiors or go into water. They stay within a set distance of their spot, and merchants stay close to their stall.
+[*]In the evening (20:00 by default) they walk home and stay there until morning.
+[/list]
+
+[size=4][b]Who is left alone[/b][/size]
+[list]
+[*]Guards, Ordinators, Buoyant Armigers, Hlaalu sharpshooters and other NPCs at posts.
+[*]Slaves, followers and companions.
+[*]Boat masters, caravaners and other travel-service NPCs.
+[*]NPCs whose own scripts move, turn or animate them: quest scripts, scripted performers and workers (many of Animated Morrowind's NPCs, for example). The mod ships a list built by reading the script source of a 1,400-plugin load order, including Tamriel Rebuilt.
+[*]NPCs who already wander on their own, or who another mod has moved away from their spot.
+[*]Any NPC another mod is busy with at the moment.
+[/list]
+
+[size=4][b]Plays well with others[/b][/size]
+Npcs in Motion is built to cooperate:
+[list]
+[*][b]Daily Chores:[/b] if a chore starts, the walker steps aside and another NPC takes its place.
+[*][b]Lua NPC Schedule:[/b] NPCs it is sending home or to a shop are left alone. Outdoor strolling ends at 20:00 by default, well before its default night (23:00).
+[*][b]Sit Down Please, Innkeeper and other mods that give NPCs AI packages:[/b] when another package replaces ours, the walker steps aside and leaves the NPC to that mod.
+[*][b]OpenMW Dynamic Actors:[/b] talk to a walker and it stops for the conversation, then carries on.
+[/list]
+
+[size=4][b]Recommended mods[/b][/size]
+Npcs in Motion was developed and tested in a load order with all of these mods. Together they cover routines, chores, seating, body language and voices; this mod adds movement around the room and the street.
+[list]
+[*][url=https://www.nexusmods.com/morrowind/mods/60161][b](OpenMW) Daily Chores[/b][/url]: NPCs do small jobs at their spot: sweeping, reading, cleaning tankards, counting coins, praying and more.
+[*][url=https://www.nexusmods.com/morrowind/mods/59046][b]Sit Down Please[/b][/url]: NPCs sit on nearby chairs and benches, use lecterns and sleep in beds.
+[*][url=https://www.nexusmods.com/morrowind/mods/58635][b](OpenMW) Lua NPC Schedule[/b][/url]: NPCs go home or take shelter at night and in bad weather, and visit shops and temples.
+[*][url=https://www.nexusmods.com/morrowind/mods/54782][b]OpenMW Dynamic Actors[/b][/url]: idle animations during dialogue, so conversations feel alive.
+[*][url=https://www.nexusmods.com/morrowind/mods/60121][b]OpenMW NPC Personality - Dynamic gestures[/b][/url]: NPCs gesture and react based on their disposition.
+[*][url=https://www.nexusmods.com/morrowind/mods/49231][b]Animated Morrowind[/b][/url]: animated workers, performers and townsfolk across Vvardenfell's settlements.
+[*][url=https://www.nexusmods.com/morrowind/mods/60646][b]Innkeeper[/b][/url]: the publican walks you to the bed you rented.
+[*][url=https://www.nexusmods.com/morrowind/mods/58553][b](OpenMW) Night Patrol[/b][/url]: guards enforce a night curfew and escort you to shelter.
+[*][url=https://www.nexusmods.com/morrowind/mods/46948][b]Idle Talk[/b][/url]: over 200 extra greetings and idle lines for NPCs.
+[/list]
+None of these are required. Npcs in Motion works on its own too.
+
+[size=4][b]Requirements[/b][/size]
+[list]
+[*]OpenMW 0.51 or newer.
+[*]Navigation meshes, which OpenMW builds by default. Running the navmesh tool from the launcher makes NPCs start walking faster in new areas.
+[/list]
+Works with vanilla Morrowind and with Tamriel Rebuilt, where it was tested in Old Ebonheart's town and docks along with Balmora and Seyda Neen.
+
+[size=4][b]Installation[/b][/size]
+[list]
+[*][b]Mod Organizer 2:[/b] install as a normal mod and enable [i]NpcsInMotion.omwscripts[/i] in the plugin list. With the OpenMW Player plugin it appears as [i]NpcsInMotion.omwscripts.esp[/i].
+[*][b]Manual:[/b] add the mod's folder as a data directory in the OpenMW launcher and enable [i]NpcsInMotion.omwscripts[/i] under Content Files.
+[/list]
+Load order doesn't matter.
+
+[size=4][b]Settings[/b][/size]
+In a loaded game: [i]Options > Scripts > Npcs in Motion[/i]. Changes take effect for NPCs picked from then on.
+[list]
+[*]Indoor wandering on/off, and walkers per interior (default 8).
+[*]Outdoor strolling on/off, walkers outdoors (default 10), stroll distance, and strolling hours (default 7:00 to 20:00).
+[*]Share of eligible NPCs who walk (default 60%, so places don't empty out).
+[*]Allow NPCs with unrecognized scripts (default off, see below).
+[*]Debug logging, for bug reports.
+[/list]
+
+[size=4][b]Good to know[/b][/size]
+[list]
+[*][b]NPCs from mods the mod doesn't know:[/b] if an NPC has a script that isn't in the shipped lists (usually from a mod outside the load order the lists were built from), it's skipped to be safe, because the script might move the NPC itself. You can allow those NPCs in the settings.
+[*][b]Furniture from other mods:[/b] indoor destinations are found by common object names (table, counter, shelf, hearth and so on), which covers vanilla furniture and much of what other mods add. Rooms with nothing recognizable simply keep their NPCs in place.
+[*][b]Uninstalling:[/b] turn off both modes in the settings, wait a few seconds for walkers to return to their spots, save, then remove the mod.
+[*][b]Bug reports:[/b] turn on Debug logging, reproduce the issue, and attach the lines starting with [i][NpcsInMotion][/i] from openmw.log.
+[/list]
+
+[size=4][b]For modders[/b][/size]
+Other mods can check or release walkers:
+[list]
+[*]Global scripts: [font=Courier New]I.NpcsInMotion.isWalker(actor)[/font], [font=Courier New]release(actor, reason)[/font] (the NPC walks back to its spot and stops), [font=Courier New]exclude(actorOrRecordId)[/font] / [font=Courier New]include[/font] / [font=Courier New]isExcluded[/font] (exclusions are saved with the game).
+[*]Local scripts on the NPC itself, while it's walking: [font=Courier New]I.NpcsInMotion.isBusy()[/font], [font=Courier New]getState()[/font], [font=Courier New]isOutdoor()[/font], [font=Courier New]release(reason)[/font]. If the interface is absent, the NPC isn't walking.
+[*]Without an interface: send the event [font=Courier New]NpcsInMotion_Release[/font] to the actor.
+[/list]
+Npcs in Motion itself checks [font=Courier New]I.PiousNPCs.isBusy[/font] (Daily Chores) and [font=Courier New]I.NPCSchedule.isBusy[/font] (Lua NPC Schedule) before using an NPC. Exposing a similar busy check in your mod lets it cooperate the same way.
+
+[size=4][b]Credits[/b][/size]
+[list]
+[*]The guard and post exemption patterns are adapted from [url=https://www.nexusmods.com/morrowind/mods/58635](OpenMW) Lua NPC Schedule[/url] by [AUTHOR TODO], which builds on [b]Go Home![/b] by johnnyhostile (MIT license) [LINK TODO].
+[*]The offline script scanner is adapted from my own NGLA Map and Tracking Overhaul and Living Morrowind.
+[*]Thanks to the authors of the recommended mods above, whose work this mod was built to complement.
+[/list]
+
+[size=4][b]Permissions[/b][/size]
+Free to use in modlists. Because it includes work adapted from Lua NPC Schedule, this mod and anything derived from it may not be monetized in any form.

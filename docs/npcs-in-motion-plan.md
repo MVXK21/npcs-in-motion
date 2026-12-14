@@ -1,6 +1,7 @@
-# Interior Wander: plan
+# Npcs in Motion: plan
 
 *Written 2026-12-13. Replaces the Living NPCs schedule plan, now on hold (see `build-plan.md`).*
+*Renamed 2026-12-13 from "Interior Wander" to "Npcs in Motion", its Nexus name, once outdoor wandering was added. Events are now `NIM_*`, the interface is `I.NpcsInMotion`, and scripts are in `scripts/npcsinmotion/`.*
 *Target: OpenMW 0.51, `D:\Modlists\Morrowind Modernized` (profile "Morrowind Modernized", 2,030 mods).*
 
 ## 1. Goal
@@ -49,7 +50,7 @@ Nothing runs in cells the player isn't in. NPCs never leave their cell.
    **Service NPCs** (traders, publicans, trainers) only visit spots within a small radius of their post, so the player can always find them.
 5. **Cooperation.**
    - While *visiting*, a walker holds a plain Wander, so Daily Chores and SDP can claim it there. If one of them takes the NPC, the walker steps aside and resumes later.
-   - Exposes `I.InteriorWander` (`isBusy`, `pause`, `resume`) so others can do the same.
+   - Exposes `I.NpcsInMotion` (`isBusy`, `pause`, `resume`) so others can do the same.
 6. **Dialogue hold.** If the player talks to a walker, it stops and faces them. It resumes after the conversation.
 7. **Settings:** enable; max walkers per cell; share of NPCs that move; visit time min/max; service-NPC radius; cell and NPC blocklists; debug log and overlay.
 
@@ -80,13 +81,13 @@ Nothing runs in cells the player isn't in. NPCs never leave their cell.
 ## P0 status (2026-12-13)
 Testing moved to Old Ebonheart (the user's current location). The prototype runs in **any** interior, so no cell is hard-coded.
 
-Code is in `InteriorWander/`, linked into MO2 as `mods/Interior Wander (dev)` (a directory junction):
+Code is in `NpcsInMotion/`, linked into MO2 as `mods/Npcs in Motion (dev)` (a directory junction):
 - `global.lua`: scan, recruit, reservations, facing, send-home.
 - `walker.lua`: waiting/walking/visiting/homing/talking/yielded states, stuck repath, yields to Daily Chores, Lua NPC Schedule and foreign AI packages.
 - `player.lua`: cell enter/leave, dialogue start/end, console output.
 - `poi.lua`: point-of-interest patterns.
 
-Console (`luag`): `I.InteriorWander.status()`, `I.InteriorWander.setMax(n)`, `I.InteriorWander.rescan()`. Log lines in openmw.log start with `[InteriorWander]`.
+Console (`luag`): `I.NpcsInMotion.status()`, `I.NpcsInMotion.setMax(n)`, `I.NpcsInMotion.rescan()`. Log lines in openmw.log start with `[NpcsInMotion]`.
 
 Not yet: settings page, SDP-specific busy detection (relies on AI-stack checks).
 
@@ -124,7 +125,7 @@ NPCs outside who normally stand still stroll around their spot during the day. T
   - At a destination the NPC stops for 10–40 s and looks around. It then strolls on (50%) or goes home to rest for 30–120 s.
 - **Winding down:** between 20:00 and 07:00, or when the player is more than 4,800 units away, the walker heads home on foot and then stops. When its cells unload, it is put back on its spot as before.
 - **Console:**
-  - `I.InteriorWander.setOutdoor(false)` turns outdoor mode off.
+  - `I.NpcsInMotion.setOutdoor(false)` turns outdoor mode off.
   - `status()` now lists outdoor walkers too.
 
 ### Test 3 (2026-12-13, 0.2.0-p1): outdoor mode working
@@ -140,6 +141,29 @@ The user saw it working in several places. Log over ~11 min, in Old Ebonheart (t
 
 Fixed in 0.2.1:
 - **No room to stroll.** `tr_m3_ahtimbar` (Old Ebonheart docks) found no reachable spot 3 times and kept his slot. Now a walker that fails twice in a row while at home finishes and frees the slot. It's looked at again after 12 game hours.
+
+### 0.3.0 release prep (2026-12-13, not yet tested in game)
+- **Settings page** (Options > Scripts > Npcs in Motion):
+  - The group `SettingsNpcsInMotion` is registered by `global.lua` in global storage, so every script can read it. `player.lua` registers the page. Labels are in `l10n/NpcsInMotion/en.yaml`.
+  - Settings: indoor on/off; indoor walkers per cell (8); outdoor on/off; outdoor walkers (10); stroll distance (1,200; the minimum is 40% of it; merchants get ≤400); stroll hours (7–20, may wrap past midnight); share who walk (60%); allow unrecognized scripts (off); debug logging (off).
+  - Turning indoor off releases the current walkers. The console helpers `setMax` and `setOutdoor` now write the settings.
+- **Quiet logs:** errors and warnings always print. Info and debug lines print only with "Debug logging" on. One startup line always prints.
+- **Unrecognized scripts:**
+  - The generator now also writes `data/safe_scripts.lua` (3,173 scripts read and found harmless). There are 733 risky ones; 1 script had no source.
+  - At runtime, a script in neither list is "unrecognized": the NPC is skipped unless the setting allows it. Even then, the movement name patterns still apply.
+  - The list headers no longer contain local paths.
+- **Interface for other mods:**
+  - Global `I.NpcsInMotion` (version 2): `isWalker(actor)`, `release(actor, reason)` (walks home, then stops), `exclude(actorOrRecordId)` (saved with the game) / `include` / `isExcluded`, plus the console helpers.
+  - The walker's local interface on the NPC (version 1, present only while walking): `isBusy()`, `getState()`, `isOutdoor()`, `release(reason)`.
+  - Event: `NpcsInMotion_Release` {reason}, sent to the actor.
+- **Yielded walkers:** a walker another mod has taken over now detaches without touching that mod's AI packages or position, whether it is released or its cell unloads. Before, it removed every AI package and teleported the NPC home.
+- **Test checklist:**
+  - The page appears and the values stick across a restart.
+  - Indoor off sends walkers home.
+  - A low outdoor cap is respected.
+  - The log is quiet with debug off.
+  - An NPC with a script not in either list is skipped (`debugLog` on shows "unrecognized").
+  - Calling `I.NpcsInMotion.release(...)` from `luag` makes a walker go home.
 
 ## 6. Risks
 | Risk | Mitigation |

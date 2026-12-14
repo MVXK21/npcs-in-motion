@@ -1,0 +1,3 @@
+GLOBAL: scripts/npcsinmotion/global.lua
+PLAYER: scripts/npcsinmotion/player.lua
+CUSTOM: scripts/npcsinmotion/walker.lua

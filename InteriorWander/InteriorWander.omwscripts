@@ -1,3 +1,0 @@
-GLOBAL: scripts/interiorwander/global.lua
-PLAYER: scripts/interiorwander/player.lua
-CUSTOM: scripts/interiorwander/walker.lua

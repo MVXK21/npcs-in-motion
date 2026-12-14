@@ -1,4 +1,4 @@
--- Interior Wander: walker (local script, attached by the global script).
+-- Npcs in Motion: walker (local script, attached by the global script).
 --
 -- States:
 --   waiting   short delay before the first trip, or resting at home between trips
@@ -20,7 +20,7 @@ local types = require('openmw.types')
 local util = require('openmw.util')
 local I = require('openmw.interfaces')
 
-local log = require('scripts.interiorwander.log').new('walker')
+local log = require('scripts.npcsinmotion.log').new('walker')
 
 local T = {
     tick = 0.5,
@@ -77,8 +77,9 @@ local function restTime() return tv('restMin') + math.random() * (tv('restMax') 
 local function visitTime() return tv('visitMin') + math.random() * (tv('visitMax') - tv('visitMin')) end
 
 local function isDay()
-    local h = (core.getGameTime() % (24 * 3600)) / 3600
-    return h >= S.dayStart and h < S.dayEnd
+    local h, a, b = (core.getGameTime() % (24 * 3600)) / 3600, S.dayStart, S.dayEnd
+    if a < b then return h >= a and h < b end
+    return h >= a or h < b      -- window wraps past midnight
 end
 
 local function anchor() return self.object.startingPosition or self.position end
@@ -260,16 +261,16 @@ end
 local function requestTarget()
     if outdoor() then return startOutdoorTrip() end
     setState('choosing')
-    core.sendGlobalEvent('IW_RequestTarget', {
+    core.sendGlobalEvent('NIM_RequestTarget', {
         actor = self.object, anchor = anchor(), radius = S.radius, exclude = S.exclude })
 end
 
 goHome = function(why)
     S.target = nil
-    core.sendGlobalEvent('IW_Release', { actor = self.object })
+    core.sendGlobalEvent('NIM_Release', { actor = self.object })
     if (self.position - anchor()):length() <= T.arriveDist then
         restoreOwnAI()
-        core.sendGlobalEvent('IW_Settle', { actor = self.object })
+        core.sendGlobalEvent('NIM_Settle', { actor = self.object })
         if S.windDown then return finish(S.windDown, false) end
         S.timer = restTime()
         setState('waiting', why)
@@ -282,7 +283,7 @@ end
 
 local function onTarget(data)
     if S.state ~= 'choosing' then
-        core.sendGlobalEvent('IW_Release', { actor = self.object })
+        core.sendGlobalEvent('NIM_Release', { actor = self.object })
         return
     end
     if data.none then
@@ -293,7 +294,7 @@ local function onTarget(data)
     if not spot then
         log.debug(name(), 'no reachable spot at', data.id)
         S.exclude[data.index] = true
-        core.sendGlobalEvent('IW_Release', { actor = self.object })
+        core.sendGlobalEvent('NIM_Release', { actor = self.object })
         return goHome('unreachable ' .. tostring(data.id))
     end
     S.target = { index = data.index, center = data.center, spot = spot, id = data.id, kind = data.kind }
@@ -307,7 +308,7 @@ end
 
 finish = function(reason, home)
     restoreOwnAI()
-    core.sendGlobalEvent('IW_Done', { actor = self.object, reason = reason, home = home, outdoor = outdoor() })
+    core.sendGlobalEvent('NIM_Done', { actor = self.object, reason = reason, home = home, outdoor = outdoor() })
     setState('done', reason)
 end
 
@@ -316,6 +317,13 @@ local function windDown(reason)
     if S.windDown or S.state == 'done' then return end
     S.windDown = reason or 'wind down'
     log.debug(name(), 'winding down:', S.windDown)
+    if S.state == 'yielded' then
+        -- another mod has the NPC: just let go, without touching its AI
+        core.sendGlobalEvent('NIM_Done', { actor = self.object, reason = S.windDown .. ' (while yielded)',
+            home = false, outdoor = outdoor() })
+        setState('done', S.windDown)
+        return
+    end
     if S.state == 'walking' or S.state == 'visiting' or S.state == 'choosing' then
         goHome(S.windDown)
     elseif S.state == 'waiting' then
@@ -350,7 +358,9 @@ local function onTalkEnd()
     elseif prev == 'homing' then
         travelTo(anchor()); setState('homing', 'after talk')
     else
-        S.timer = math.max(S.timer, 5)
+        -- the conversation stands in for the rest of the pause: move on shortly,
+        -- rather than standing frozen for what was left of a long visit or rest
+        S.timer = 2 + math.random() * 4
         setState(prev or 'waiting', 'after talk')
     end
 end
@@ -395,9 +405,9 @@ local function step()
         if busy or not stackIsPlain() then
             -- Another mod took the NPC while it was at its own spot (often Daily Chores right
             -- after the player walks in). Give the slot back so the director can pick someone else.
-            core.sendGlobalEvent('IW_Release', { actor = self.object })
+            core.sendGlobalEvent('NIM_Release', { actor = self.object })
             S.state = 'done'
-            core.sendGlobalEvent('IW_Done', { actor = self.object, home = false, outdoor = outdoor(),
+            core.sendGlobalEvent('NIM_Done', { actor = self.object, home = false, outdoor = outdoor(),
                 reason = 'taken by ' .. (busy or 'another AI package') .. ' at its spot' })
             return
         end
@@ -414,7 +424,7 @@ local function step()
         if d <= T.arriveDist or not pkg or pkg.type ~= 'Travel' then
             if d > T.arriveDist * 3 then
                 if pkg and pkg.type ~= 'Travel' then
-                    core.sendGlobalEvent('IW_Release', { actor = self.object })
+                    core.sendGlobalEvent('NIM_Release', { actor = self.object })
                     setState('yielded', 'travel replaced by ' .. tostring(pkg.type))
                     return
                 end
@@ -422,11 +432,11 @@ local function step()
             S.timer = visitTime()
             holdStill(S.timer + 5)
             if S.target.center then
-                core.sendGlobalEvent('IW_Face', { actor = self.object, toward = S.target.center })
+                core.sendGlobalEvent('NIM_Face', { actor = self.object, toward = S.target.center })
             else
                 -- outdoors: look off in some direction for a while
                 local a = math.random() * 2 * math.pi
-                core.sendGlobalEvent('IW_Face', { actor = self.object,
+                core.sendGlobalEvent('NIM_Face', { actor = self.object,
                     toward = self.position + util.vector3(math.sin(a) * 200, math.cos(a) * 200, 0) })
             end
             setState('visiting', S.target.kind)
@@ -442,7 +452,7 @@ local function step()
     if st == 'visiting' then
         local who = takenOver()
         if who then
-            core.sendGlobalEvent('IW_Release', { actor = self.object })
+            core.sendGlobalEvent('NIM_Release', { actor = self.object })
             setState('yielded', who)
             return
         end
@@ -459,7 +469,7 @@ local function step()
         local d = (self.position - anchor()):length()
         if d <= T.arriveDist or not pkg or pkg.type ~= 'Travel' then
             restoreOwnAI()
-            core.sendGlobalEvent('IW_Settle', { actor = self.object })
+            core.sendGlobalEvent('NIM_Settle', { actor = self.object })
             if S.windDown then return finish(S.windDown, false) end
             S.timer = restTime()
             setState('waiting', 'home')
@@ -499,7 +509,7 @@ local function onInit(data)
     end
     if not stackIsPlain() then
         log.info(name(), 'refused: AI stack is not a plain wander')
-        core.sendGlobalEvent('IW_Done', { actor = self.object, reason = 'refused (AI stack)', home = false, outdoor = outdoor() })
+        core.sendGlobalEvent('NIM_Done', { actor = self.object, reason = 'refused (AI stack)', home = false, outdoor = outdoor() })
         S.state = 'done'
         return
     end
@@ -508,7 +518,7 @@ local function onInit(data)
         local pkg = activePkg()
         if pkg and (pkg.distance or 0) > 0 then
             log.debug(name(), 'refused: already wanders (distance ' .. tostring(pkg.distance) .. ')')
-            core.sendGlobalEvent('IW_Done', { actor = self.object, reason = 'refused (already wanders)', home = false, outdoor = true })
+            core.sendGlobalEvent('NIM_Done', { actor = self.object, reason = 'refused (already wanders)', home = false, outdoor = true })
             S.state = 'done'
             return
         end
@@ -516,7 +526,7 @@ local function onInit(data)
     local busy = otherModBusy()
     if busy then
         log.info(name(), 'refused: busy with', busy)
-        core.sendGlobalEvent('IW_Done', { actor = self.object, reason = 'refused (' .. busy .. ')', home = false, outdoor = outdoor() })
+        core.sendGlobalEvent('NIM_Done', { actor = self.object, reason = 'refused (' .. busy .. ')', home = false, outdoor = outdoor() })
         S.state = 'done'
         return
     end
@@ -527,9 +537,15 @@ end
 
 local function onInactive()
     if S.state == 'done' then return end
+    if S.state == 'yielded' then
+        -- another mod has the NPC: leave its AI and position alone
+        core.sendGlobalEvent('NIM_Done', { actor = self.object, reason = 'cell inactive (yielded)', home = false, outdoor = outdoor() })
+        S.state = 'done'
+        return
+    end
     -- the player left: put everything back the way it was
     restoreOwnAI()
-    core.sendGlobalEvent('IW_Done', { actor = self.object, reason = 'cell inactive', home = true, outdoor = outdoor() })
+    core.sendGlobalEvent('NIM_Done', { actor = self.object, reason = 'cell inactive', home = true, outdoor = outdoor() })
     S.state = 'done'
 end
 
@@ -540,9 +556,30 @@ end
 local function onLoad(data)
     if data and data.S then S = data.S end
     if S.state == 'done' then return end
-    core.sendGlobalEvent('IW_Register', { actor = self.object, outdoor = outdoor() })
+    core.sendGlobalEvent('NIM_Register', { actor = self.object, outdoor = outdoor() })
     -- whatever we were doing, head home first after a load
     if S.state ~= 'yielded' then goHome('game loaded') end
+end
+
+-- ------------------------------------------------------------------ interface for other mods
+-- Local scripts on the same NPC can use I.NpcsInMotion while this walker is attached
+-- (no interface = the NPC isn't walking for us):
+--   version         1
+--   isBusy()        true while it is away from its spot or on its way somewhere
+--   getState()      'waiting' | 'choosing' | 'walking' | 'visiting' | 'homing' | 'talking' | 'yielded' | 'done'
+--   isOutdoor()     true for outdoor strolling
+--   release(reason) walk back to its own spot, then stop (the script removes itself)
+
+local function isBusy()
+    local st = S.state
+    if st == 'done' or st == 'yielded' then return false end
+    if st == 'talking' then st = S.beforeTalk or 'waiting' end
+    if st == 'waiting' then return (self.position - anchor()):length() > T.arriveDist end
+    return true
+end
+
+local function onRelease(data)
+    windDown(data and data.reason or 'released')
 end
 
 local function onReport()
@@ -552,10 +589,18 @@ local function onReport()
         S.windDown and (', winding down: ' .. S.windDown) or '')
     log.info(msg)
     local player = nearby.players[1]
-    if player then player:sendEvent('IW_Print', msg) end
+    if player then player:sendEvent('NIM_Print', msg) end
 end
 
 return {
+    interfaceName = 'NpcsInMotion',
+    interface = {
+        version = 1,
+        isBusy = isBusy,
+        getState = function() return S.state end,
+        isOutdoor = outdoor,
+        release = function(reason) windDown(reason or 'released') end,
+    },
     engineHandlers = {
         onInit = onInit,
         onUpdate = onUpdate,
@@ -564,11 +609,12 @@ return {
         onLoad = onLoad,
     },
     eventHandlers = {
-        IW_Target = onTarget,
-        IW_Stop = onStop,
-        IW_Talk = onTalk,
-        IW_TalkEnd = onTalkEnd,
-        IW_Report = onReport,
-        IW_WindDown = onWindDown,
+        NIM_Target = onTarget,
+        NIM_Stop = onStop,
+        NIM_Talk = onTalk,
+        NIM_TalkEnd = onTalkEnd,
+        NIM_Report = onReport,
+        NIM_WindDown = onWindDown,
+        NpcsInMotion_Release = onRelease,
     },
 }
