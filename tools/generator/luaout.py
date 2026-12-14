@@ -1,4 +1,4 @@
-"""Write Python data as Lua source files for scripts/livingnpcs/generated/."""
+"""Write Python data as Lua source files (the script lists in NpcsInMotion/scripts/npcsinmotion/data/)."""
 from __future__ import annotations
 
 from pathlib import Path

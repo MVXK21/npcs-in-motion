@@ -1,6 +1,6 @@
 # Npcs in Motion: plan
 
-*Written 2026-12-13. Replaces the Living NPCs schedule plan, now on hold (see `build-plan.md`).*
+*Written 2026-12-13. Replaces the Living NPCs schedule plan, now on hold (its docs and code are on the `living-npcs-archive` branch).*
 *Renamed 2026-12-13 from "Interior Wander" to "Npcs in Motion", its Nexus name, once outdoor wandering was added. Events are now `NIM_*`, the interface is `I.NpcsInMotion`, and scripts are in `scripts/npcsinmotion/`.*
 *Target: OpenMW 0.51, `D:\Modlists\Morrowind Modernized` (profile "Morrowind Modernized", 2,030 mods).*
 

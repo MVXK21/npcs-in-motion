@@ -15,7 +15,7 @@ Morrowind's NPC mods already cover schedules, chores, sitting, gestures and ambi
 
 **Indoors.** When you enter an interior, some of the NPCs who would otherwise stand still walk to the bar, a table, the hearth, a shelf or an altar, stay a while, then move on or return to their spot. Two NPCs never head for the same spot, nobody parks in front of a door, and merchants, publicans and trainers stay near their counter. When you leave, everyone is put back.
 
-**Outdoors.** During the day, NPCs near you who normally stand still stroll around their spot. They never open doors, enter interiors or go into water, and they stay within a set distance of their spot. In the evening (20:00 by default) they walk home and stay there until morning.
+**Outdoors.** During the day, NPCs near you who normally stand still stroll around their spot. They never open doors, enter interiors or go into water, and they stay within a set distance of their spot. In the evening (20:00 by default) they walk back to their usual spot and stay there until morning. Going indoors for the night is left to a mod like Lua NPC Schedule.
 
 **Left alone:** guards and NPCs at posts, slaves, followers, travel-service NPCs, NPCs whose own scripts move or animate them, NPCs who already wander, and any NPC another mod is busy with.
 
@@ -46,7 +46,10 @@ Npcs in Motion checks `I.PiousNPCs.isBusy` (Daily Chores) and `I.NPCSchedule.isB
 
 - `NpcsInMotion/`: the mod.
 - `tools/generator/`: the offline scanner that builds the script lists in `NpcsInMotion/scripts/npcsinmotion/data/` from a load order (`interior_scripts.py`).
-- `docs/`: design notes. `LivingNPCs/` and the older docs belong to an earlier schedule-mod plan that is on hold.
+- `docs/`: the design notes and the Nexus description.
+- `tools/package.py`: builds the release zip.
+
+An earlier schedule-mod plan (Living NPCs), now on hold, is kept on the [`living-npcs-archive`](https://github.com/MVXK21/npcs-in-motion/tree/living-npcs-archive) branch.
 
 ## Bug reports
 
@@ -54,4 +57,4 @@ Turn on Debug logging, reproduce the issue, and open an issue with the lines sta
 
 ## Credits and license
 
-MIT, see [LICENSE](LICENSE). Third-party material keeps its own terms: see [CREDITS.md](CREDITS.md). The guard/post exemption patterns come from (OpenMW) Lua NPC Schedule by Foxunder, which builds on Go Home! by johnnyhostile, so this mod and anything derived from it must not be sold.
+MIT, see [LICENSE](LICENSE). Third-party material keeps its own terms: see [CREDITS.md](CREDITS.md). The guard/post exemption patterns come from (OpenMW) Lua NPC Schedule by Foxunder, which builds on Go Home! by johnnyhostile. That list (`EXEMPT_ID` in `global.lua`) carries Foxunder's condition that it may not be used in mods or files that are sold; the rest of the code is plain MIT. Npcs in Motion itself is free and not monetized.

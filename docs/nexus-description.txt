@@ -18,9 +18,9 @@ When you enter an interior, a few of the NPCs who would otherwise stand still st
 [size=4][b]Outdoors[/b][/size]
 During the day, NPCs near you who normally stand still stroll around their spot:
 [list]
-[*]They walk to nearby places, pause, look around, and move on or head home.
+[*]They walk to nearby places, pause, look around, and move on or return to their spot.
 [*]They never open doors, enter interiors or go into water. They stay within a set distance of their spot, and merchants stay close to their stall.
-[*]In the evening (20:00 by default) they walk home and stay there until morning.
+[*]In the evening (20:00 by default) they walk back to their usual spot and stay there until morning. Going indoors for the night is left to a mod like Lua NPC Schedule.
 [/list]
 
 [size=4][b]Who is left alone[/b][/size]
@@ -107,4 +107,4 @@ Npcs in Motion itself checks [font=Courier New]I.PiousNPCs.isBusy[/font] (Daily 
 Source code: [url=https://github.com/MVXK21/npcs-in-motion]github.com/MVXK21/npcs-in-motion[/url]
 
 [size=4][b]Permissions[/b][/size]
-Free to use in modlists. Because it includes work adapted from Lua NPC Schedule, this mod and anything derived from it may not be monetized in any form.
+Free to use in modlists. The code is MIT-licensed (see the source link above), except the guard/post exemption list adapted from Lua NPC Schedule, which may not be used in mods or files that are sold. Npcs in Motion itself is free and not monetized.

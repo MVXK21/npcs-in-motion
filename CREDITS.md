@@ -1,13 +1,10 @@
 # Credits
 
 ## NGLA Map and Tracking Overhaul (MVXK21)
-The offline generator in `tools/generator/` is forked from NGLA's generator: the ESM reader, load-order merging, town detection, interior routes, quest-gated doors and road network extraction. Same author as this mod.
+The ESM reader and load-order merging in `tools/generator/` are forked from NGLA's generator. Same author as this mod.
 
 ## Living Morrowind (MVXK21)
-Load-order fallback for MO2 profiles, landmass/region mapping, and NPC record helpers are adapted from Living Morrowind. Same author as this mod.
-
-## Sentient Morrowind (BooskTheBold)
-Living Morrowind is built on *Sentient Morrowind* (open permissions): https://www.nexusmods.com/morrowind/mods/60221. Any helper taken from its `sent_*` scripts is credited to BooskTheBold.
+The load-order fallback for MO2 profiles in `tools/generator/loadorder.py` is adapted from Living Morrowind. Same author as this mod.
 
 ## (OpenMW) Lua NPC Schedule (Foxunder)
 https://www.nexusmods.com/morrowind/mods/58635 by [Foxunder](https://www.nexusmods.com/morrowind/users/6693886).
