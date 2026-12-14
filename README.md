@@ -9,7 +9,7 @@ Morrowind's NPC mods already cover schedules, chores, sitting, gestures and ambi
 ## Download
 
 - [GitHub releases](https://github.com/MVXK21/npcs-in-motion/releases)
-- Nexus Mods (same files)
+- [Nexus Mods](https://www.nexusmods.com/morrowind/mods/61259) (same files)
 
 ## What it does
 
