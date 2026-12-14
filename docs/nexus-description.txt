@@ -104,6 +104,7 @@ Npcs in Motion itself checks [font=Courier New]I.PiousNPCs.isBusy[/font] (Daily 
 [*]The offline script scanner is adapted from my own NGLA Map and Tracking Overhaul and Living Morrowind.
 [*]Thanks to the authors of the recommended mods above, whose work this mod was built to complement.
 [/list]
+Source code: [url=https://github.com/MVXK21/npcs-in-motion]github.com/MVXK21/npcs-in-motion[/url]
 
 [size=4][b]Permissions[/b][/size]
 Free to use in modlists. Because it includes work adapted from Lua NPC Schedule, this mod and anything derived from it may not be monetized in any form.
