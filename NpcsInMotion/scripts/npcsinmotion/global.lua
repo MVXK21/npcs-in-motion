@@ -26,7 +26,7 @@ local world = require('openmw.world')
 local log = require('scripts.npcsinmotion.log').new('global')
 local poilib = require('scripts.npcsinmotion.poi')
 
-local VERSION = '0.3.0'
+local VERSION = '0.3.1'
 local WALKER = 'scripts/npcsinmotion/walker.lua'
 
 -- Current values. The ones with a settings-page entry are overwritten from storage
@@ -264,6 +264,15 @@ local function outdoorExempt(npc)
     return nil
 end
 
+-- Extra check for indoor walkers: an NPC a quest or another mod moved into this cell
+-- (an escort's destination, a relocation) has its "home" somewhere else; walking it
+-- back, or putting it back when the player leaves, would undo that.
+local function indoorExempt(npc)
+    local sc = npc.startingCell
+    if sc and npc.cell and sc.name ~= npc.cell.name then return 'not in its own cell' end
+    return nil
+end
+
 local function shuffle(t)
     for i = #t, 2, -1 do
         local j = math.random(i)
@@ -306,7 +315,7 @@ local function recruit(cell)
     local npcs = cell:getAll(types.NPC)
     local eligible, skipped = {}, {}
     for _, npc in ipairs(npcs) do
-        local why = exemptReason(npc)
+        local why = exemptReason(npc) or indoorExempt(npc)
         if why then
             skipped[#skipped + 1] = npc.recordId .. ' (' .. why .. ')'
         else

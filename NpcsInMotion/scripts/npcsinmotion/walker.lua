@@ -31,6 +31,7 @@ local T = {
     stuckWindow = 5, stuckDist = 25, maxRepaths = 2,
     standOff = 55,             -- distance from the object's edge to stand at
     doorClear = 300,           -- outdoors: no destinations this close to a load door
+    movedAway = 400,           -- yielded NPC moved this far by someone else: let it go for good
 }
 
 -- outdoor timings (strolls: shorter stops, longer rests)
@@ -88,6 +89,7 @@ local function bounds() return types.Actor.getPathfindingAgentBounds(self) end
 
 local function setState(s, why)
     if S.state ~= s then log.debug(name(), S.state, '->', s, why or '') end
+    if s == 'yielded' and S.state ~= 'yielded' then S.yieldPos = self.position end
     S.state = s
 end
 
@@ -174,6 +176,20 @@ local function takenOver()
     if pkg and pkg.type ~= 'Wander' then return 'AI package ' .. tostring(pkg.type) end
     if pkg and pkg.type == 'Wander' and (pkg.distance or 0) > 0 then return 'someone changed the wander' end
     return nil
+end
+
+-- While walking or homing our only package is Travel. Anything else (bar a door side-step)
+-- was given by another mod or by a dialogue result script (AIFollow for an escort, say):
+-- leave it alone and step aside.
+local function foreignPkg()
+    local pkg = activePkg()
+    if pkg and pkg.type ~= 'Travel' and not TRANSIENT[pkg.type] then return pkg end
+    return nil
+end
+
+local function yieldTo(pkg, why)
+    core.sendGlobalEvent('NIM_Release', { actor = self.object })
+    setState('yielded', why .. ' ' .. tostring(pkg.type))
 end
 
 -- ------------------------------------------------------------------ destinations
@@ -353,10 +369,17 @@ local function onTalkEnd()
     if S.state ~= 'talking' then return end
     local prev = S.beforeTalk
     S.beforeTalk = nil
+    if prev == 'walking' or prev == 'homing' then
+        -- onTalk removed our Travel, so any package now came from the dialogue
+        local pkg = activePkg()
+        if pkg and not TRANSIENT[pkg.type] then return yieldTo(pkg, 'dialogue gave it a package:') end
+    end
     if prev == 'walking' and S.target then
         travelTo(S.target.spot); setState('walking', 'after talk')
     elseif prev == 'homing' then
         travelTo(anchor()); setState('homing', 'after talk')
+    elseif prev == 'yielded' then
+        S.state = 'yielded'      -- keep the position it stepped aside at
     else
         -- the conversation stands in for the rest of the pause: move on shortly,
         -- rather than standing frozen for what was left of a long visit or rest
@@ -393,6 +416,14 @@ local function step()
     if S.windDown and (st == 'walking' or st == 'visiting') then return goHome(S.windDown) end
 
     if st == 'yielded' then
+        if S.yieldPos and (self.position - S.yieldPos):length() > T.movedAway then
+            -- Led somewhere else (an escort quest, another mod's errand): its spot may have
+            -- changed for good, so don't walk it back. Let go without touching its AI.
+            core.sendGlobalEvent('NIM_Done', { actor = self.object, home = false, outdoor = outdoor(),
+                reason = 'moved elsewhere while another package had it' })
+            setState('done', 'moved away')
+            return
+        end
         if not takenOver() and stackIsPlain() then
             log.info(name(), 'free again, resuming')
             goHome(S.windDown or 'resume after yield')
@@ -420,15 +451,10 @@ local function step()
     if st == 'walking' then
         local pkg = activePkg()
         if pkg and TRANSIENT[pkg.type] then return end   -- the engine steps aside for a door; Travel resumes
+        local other = foreignPkg()
+        if other then return yieldTo(other, 'travel replaced by') end
         local d = (self.position - S.target.spot):length()
-        if d <= T.arriveDist or not pkg or pkg.type ~= 'Travel' then
-            if d > T.arriveDist * 3 then
-                if pkg and pkg.type ~= 'Travel' then
-                    core.sendGlobalEvent('NIM_Release', { actor = self.object })
-                    setState('yielded', 'travel replaced by ' .. tostring(pkg.type))
-                    return
-                end
-            end
+        if d <= T.arriveDist or not pkg then
             S.timer = visitTime()
             holdStill(S.timer + 5)
             if S.target.center then
@@ -466,8 +492,10 @@ local function step()
     if st == 'homing' then
         local pkg = activePkg()
         if pkg and TRANSIENT[pkg.type] then return end
+        local other = foreignPkg()
+        if other then return yieldTo(other, 'travel replaced by') end
         local d = (self.position - anchor()):length()
-        if d <= T.arriveDist or not pkg or pkg.type ~= 'Travel' then
+        if d <= T.arriveDist or not pkg then
             restoreOwnAI()
             core.sendGlobalEvent('NIM_Settle', { actor = self.object })
             if S.windDown then return finish(S.windDown, false) end
@@ -493,7 +521,13 @@ local function onUpdate(dt)
     local ok, err = pcall(step)
     if not ok then
         log.error(name(), 'error:', err)
-        finish('error', true)
+        if S.state == 'yielded' then
+            -- another mod has the NPC: let go without touching its AI or position
+            core.sendGlobalEvent('NIM_Done', { actor = self.object, reason = 'error (yielded)', home = false, outdoor = outdoor() })
+            S.state = 'done'
+        else
+            finish('error', true)
+        end
     end
 end
 
