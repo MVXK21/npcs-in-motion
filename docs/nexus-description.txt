@@ -100,7 +100,7 @@ Npcs in Motion itself checks [font=Courier New]I.PiousNPCs.isBusy[/font] (Daily 
 
 [size=4][b]Credits[/b][/size]
 [list]
-[*]The guard and post exemption patterns are adapted from [url=https://www.nexusmods.com/morrowind/mods/58635](OpenMW) Lua NPC Schedule[/url] by [AUTHOR TODO], which builds on [b]Go Home![/b] by johnnyhostile (MIT license) [LINK TODO].
+[*]The guard and post exemption patterns are adapted from [url=https://www.nexusmods.com/morrowind/mods/58635](OpenMW) Lua NPC Schedule[/url] by Foxunder, which builds on [url=https://modding-openmw.gitlab.io/go-home/]Go Home![/url] by johnnyhostile (MIT license).
 [*]The offline script scanner is adapted from my own NGLA Map and Tracking Overhaul and Living Morrowind.
 [*]Thanks to the authors of the recommended mods above, whose work this mod was built to complement.
 [/list]

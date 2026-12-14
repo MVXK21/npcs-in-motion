@@ -3,6 +3,8 @@
 *Target: OpenMW 0.51.0 (commit f4bec41), NEMAS 5.1.4, "Morrowind Modernized" profile*
 *Written 2026-11-30*
 
+*Superseded: the Living NPCs schedule mod was put on hold on 2026-12-10 in favour of Npcs in Motion (`npcs-in-motion-plan.md`). The plans below to reuse Lua NPC Schedule's code never happened: the only thing taken from it is its list of guard/post exemption words, credited in `CREDITS.md`. Its Nexus permissions allow use with credit, forbid use in mods that are sold, and ask to be consulted before its files are modified with generative AI or forked.*
+
 ---
 
 ## 1. Verdict
@@ -103,7 +105,7 @@ Built by crawling at runtime, a few cells per frame, then cached. This keeps it 
 
 | Mod | Overlap | Action |
 |---|---|---|
-| **(OpenMW) Lua NPC Schedule** (+ `go-home.omwaddon`) | **Direct.** Sends exterior NPCs home at 23:00 and to shelter in bad weather. Optional daytime shop/temple visits. | **Decided (2026-11-30): replace it.** Disable it in the dev profile. Its permissions are open except for monetization, so we reuse its code and data with credit: door transitions, stuck recovery, safe-place capacity, exemption and quest-exception lists, MOD_DATABASE. *Go Home!* (johnnyhostile) is MIT: reused parts must keep its copyright and license notice. See `CREDITS.md`. |
+| **(OpenMW) Lua NPC Schedule** (+ `go-home.omwaddon`) | **Direct.** Sends exterior NPCs home at 23:00 and to shelter in bad weather. Optional daytime shop/temple visits. | **Decided (2026-11-30): replace it.** Disable it in the dev profile. The plan was to reuse its code and data with credit (door transitions, stuck recovery, safe-place capacity, exemption and quest-exception lists, MOD_DATABASE); only the exemption words were ever used. Its Nexus permissions allow use with credit, forbid use in mods that are sold, and ask to be consulted before its files are modified with generative AI or forked. *Go Home!* (johnnyhostile) is MIT: reused parts must keep its copyright and license notice. See `CREDITS.md`. |
 | (OpenMW) Night Patrol | Guards escort the *player* at night | Compatible: we exclude guards. Keep. |
 | Sorry We're Closed | Merchants refuse service at night | Complementary. With our shop hours it is mostly redundant, but harmless. |
 | OpenMW NPC Personality – Dynamic gestures | Large local script on every NPC (turning, gaze, gestures) | **Test early.** May fight our AI packages. Likely needs an interface or event handshake ("I'm walking, don't turn me"). |
@@ -167,7 +169,7 @@ Built by crawling at runtime, a few cells per frame, then cached. This keeps it 
 1. Should merchants leave their shops after hours (realistic, but no trading at night), or stay open?
 2. Exclude every NPC with an mwscript (safe, but excludes many), or only known-dangerous ones?
 3. Is this for your modlist only, or a public release? Public release raises the bar on modlist-agnostic data, settings and compat.
-4. ~~OK to treat Lua NPC Schedule as *replaced*?~~ **Yes, replaced. Its code is reused with credit.**
+4. ~~OK to treat Lua NPC Schedule as *replaced*?~~ **Yes, replaced.** *(Later dropped; see the note at the top.)*
 
 ## 7. Decisions log
-- **2026-11-30:** Replace Lua NPC Schedule rather than run alongside it. Reuse code and data from it (open permissions, no monetization) and from *Go Home!* (MIT) with credit. The mod therefore must not be monetized.
+- **2026-11-30:** Replace Lua NPC Schedule rather than run alongside it. Reuse code and data from it and from *Go Home!* (MIT) with credit. The mod therefore must not be monetized. *(Superseded: see the note at the top.)*

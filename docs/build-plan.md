@@ -1,9 +1,11 @@
 # Living NPCs: Build Plan (v4)
 
+*Superseded: the Living NPCs schedule mod was put on hold on 2026-12-10 in favour of Npcs in Motion (`npcs-in-motion-plan.md`). The plans below to reuse Lua NPC Schedule's code never happened: the only thing taken from it is its list of guard/post exemption words, credited in `CREDITS.md`. Its Nexus permissions allow use with credit, forbid use in mods that are sold, and ask to be consulted before its files are modified with generative AI or forked.*
+
 *Supersedes section 5 of `feasibility-and-plan.md`. History: v2 and v3 2026-11-30 (v3 after reviewing NGLA and Living Morrowind); v4 the same day.*
 
 **Decision baseline:**
-- Replace Lua NPC Schedule (NPCS) and reuse its code with credit.
+- Replace Lua NPC Schedule (NPCS) and reuse its code with credit. *(Not done; see the note above.)*
 - Fork the generator from the user's NGLA Map and Tracking Overhaul (`D:\Modding\OpenMW Map Markers`).
 - Reuse pieces of the user's Living Morrowind (`D:\Modding\Living Morrowind`).
 - Defaults: merchants close after hours (a setting); exclude only known-dangerous scripted NPCs; plain state machine.
@@ -35,7 +37,7 @@
 | Dev note | OpenMW Dynamic Actors keeps the world running during dialogue, so NPCs must be held while talking |
 
 ### Lua NPC Schedule
-Runtime code to adapt:
+Runtime code to adapt *(planned only, never done; see the note above)*:
 - Safe teleport, door sound/animation, lock/unlock.
 - Shelter reservations and capacity, morning batching.
 - `travel`, `isStuck`, `findEscape`, `handleStuck`, wander save/restore, dialogue pause.

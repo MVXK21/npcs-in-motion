@@ -61,7 +61,7 @@ Nothing runs in cells the player isn't in. NPCs never leave their cell.
 - Exteriors.
 
 ## 4. What we reuse
-- **Lua NPC Schedule** (open permissions, credit, no monetization): `travel`/`findPath` usage, `isStuck`/`findEscape`/`handleStuck`, wander save/restore, dialogue start/end handling, script whitelist and exemption data.
+- **Lua NPC Schedule** (Foxunder): only its guard/post exemption words (`EXEMPT_ID`), with credit. Walking, stuck handling, wander save/restore and dialogue handling were written for this mod. Npcs in Motion is free and never monetized. Its Nexus permissions allow use with credit, forbid use in mods that are sold, and ask to be consulted before its files are modified with generative AI or forked. See `CREDITS.md`.
 - **This repo:** `log.lua`, the M0 skeleton and engine notes. The schedule generator stays parked.
 
 ## 5. Milestones (≈3–4 weeks part-time)

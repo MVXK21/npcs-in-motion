@@ -9,19 +9,19 @@ Load-order fallback for MO2 profiles, landmass/region mapping, and NPC record he
 ## Sentient Morrowind (BooskTheBold)
 Living Morrowind is built on *Sentient Morrowind* (open permissions): https://www.nexusmods.com/morrowind/mods/60221. Any helper taken from its `sent_*` scripts is credited to BooskTheBold.
 
-## Lua NPC Schedule (OpenMW)
-Parts of this mod's code and data are adapted from *Lua NPC Schedule*: door transitions, stuck recovery, shelter capacity, exemption and quest-exception lists, and the per-mod database.
-Permissions: open use with credit; **no monetization**. This mod is therefore not monetized in any form.
-<!-- TODO: author name and Nexus link -->
+## (OpenMW) Lua NPC Schedule (Foxunder)
+https://www.nexusmods.com/morrowind/mods/58635 by [Foxunder](https://www.nexusmods.com/morrowind/users/6693886).
+The list of NPC record-ID patterns that keep guards, Ordinators, archers, slaves and similar NPCs at their posts (`EXEMPT_ID` in `NpcsInMotion/scripts/npcsinmotion/global.lua`) is adapted from its `EXEMPT_PATTERNS`. No other code from it is used. Npcs in Motion also checks Lua NPC Schedule's public interface (`I.NPCSchedule.isBusy`) so the two mods don't fight over an NPC.
+Its permissions allow use with credit and forbid use in mods that are sold. Npcs in Motion is free and is not monetized in any form.
 
 ## Go Home! (johnnyhostile)
-The exemption research and quest-exception data inherited through Lua NPC Schedule originate from *Go Home!*.
-License: MIT. Files containing code or data derived from Go Home! must keep the notice below.
+https://modding-openmw.gitlab.io/go-home/ by [johnnyhostile](https://www.nexusmods.com/profile/johnnyhostile).
+Lua NPC Schedule credits its exemption data to Go Home!, so the patterns above originate there. Go Home! is MIT-licensed; its notice, as distributed with Lua NPC Schedule:
 
 ```
 MIT License
 
-Copyright (c) <year> johnnyhostile
+Copyright (c) 2024 Go Home! Authors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -41,4 +41,3 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
-<!-- TODO: replace with the exact LICENSE text and year from the Go Home! source -->
